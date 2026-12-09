@@ -1,6 +1,3 @@
-// Data storage. With MONGODB_URI set, every record is its own MongoDB document, so many
-// serverless instances can write at the same time without overwriting each other.
-// Without it, data is kept in memory only (for quick local testing: lost on restart).
 const NAMES = ["users", "devices", "claims", "payments", "limits"];
 const clean = d => { if (!d) return null; const { _id, ...r } = d; return r; };
 const has = o => o && Object.keys(o).length > 0;
