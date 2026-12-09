@@ -1,0 +1,8 @@
+{
+  "name": "moodiefoodie-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node api/index.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "express": "^5.1.0", "mongodb": "^6.10.0" }
+}

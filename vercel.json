@@ -1,0 +1,12 @@
+{
+  "functions": { "api/index.js": { "includeFiles": "lib/**" } },
+  "rewrites": [
+    { "source": "/admin", "destination": "/api" },
+    { "source": "/admin/(.*)", "destination": "/api" },
+    { "source": "/track/(.*)", "destination": "/api" },
+    { "source": "/verify", "destination": "/api" },
+    { "source": "/status", "destination": "/api" },
+    { "source": "/webhook", "destination": "/api" },
+    { "source": "/healthz", "destination": "/api" }
+  ]
+}

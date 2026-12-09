@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<title>MoodieFoodie Admin</title>
+<style>
+:root{
+  --bg:#04201f;--card:#0a3532;--card2:#0f4743;
+  --ink:#ffffff;--mute:#a9e0d8;--line:#1d6b64;
+  --tang:#ff7a1a;--coral:#ff4d5e;--sun:#ffd400;--lime:#c6f432;--teal:#00e0c6;--sky:#3cc8ff;
+  --grad:linear-gradient(120deg,#ff7a1a,#ff4d5e,#ffd400,#c6f432,#00e0c6,#ff7a1a);
+  --ok:#5df2b0;--okbg:rgba(93,242,176,.18);
+  --warn:#ffd400;--warnbg:rgba(255,212,0,.18);
+  --bad:#ff8a95;--badbg:rgba(255,77,94,.2)
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);min-height:100vh;position:relative;overflow-x:hidden;background:transparent}
+
+/* moving colour glows */
+body::before,body::after{content:"";position:fixed;z-index:-2;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none}
+body::before{background:radial-gradient(circle,#00c2a8,transparent 65%);top:-25vmax;left:-15vmax;animation:drift1 14s ease-in-out infinite alternate}
+body::after{background:radial-gradient(circle,#ff7a1a,transparent 65%);bottom:-28vmax;right:-18vmax;animation:drift2 17s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(35vmax,22vmax) scale(1.2)}}
+@keyframes drift2{to{transform:translate(-30vmax,-20vmax) scale(1.15)}}
+
+/* faint food illustrations floating in the background */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg svg{position:absolute;width:var(--s,90px);height:var(--s,90px);color:#fff;opacity:.11;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+  transform:rotate(var(--r,0deg));animation:floaty 9s ease-in-out infinite alternate}
+@keyframes floaty{to{transform:rotate(calc(var(--r,0deg) + 8deg)) translateY(-22px)}}
+.bg svg:nth-child(1){left:3%;top:10%;--s:120px;--r:-12deg}
+.bg svg:nth-child(2){left:22%;top:62%;--s:100px;--r:10deg;animation-delay:-2s;color:var(--sun)}
+.bg svg:nth-child(3){left:42%;top:6%;--s:84px;--r:6deg;animation-delay:-4s;color:var(--lime)}
+.bg svg:nth-child(4){left:62%;top:70%;--s:130px;--r:-8deg;animation-delay:-1s}
+.bg svg:nth-child(5){left:84%;top:12%;--s:110px;--r:14deg;animation-delay:-5s;color:var(--tang)}
+.bg svg:nth-child(6){left:90%;top:50%;--s:90px;--r:-10deg;animation-delay:-3s}
+.bg svg:nth-child(7){left:8%;top:82%;--s:96px;--r:8deg;animation-delay:-6s;color:var(--teal)}
+.bg svg:nth-child(8){left:48%;top:44%;--s:140px;--r:-6deg;animation-delay:-7s;opacity:.06}
+.bg svg:nth-child(9){left:72%;top:30%;--s:80px;--r:12deg;animation-delay:-2.5s;color:var(--sun)}
+.bg svg:nth-child(10){left:30%;top:24%;--s:76px;--r:-16deg;animation-delay:-4.5s;color:var(--coral)}
+.bg svg:nth-child(11){left:92%;top:84%;--s:104px;--r:6deg;animation-delay:-1.5s;color:var(--lime)}
+.bg svg:nth-child(12){left:2%;top:46%;--s:88px;--r:-4deg;animation-delay:-5.5s}
+
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 36px}
+
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;animation:slideDown .6s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes slideDown{from{opacity:0;transform:translateY(-24px)}}
+header h1{font-size:30px;margin:0;flex:1;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+header h1 .logo{display:inline-block;animation:bounce 1.8s ease-in-out infinite;transform-origin:50% 90%}
+header h1 .name{background:var(--grad);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-6px) rotate(-12deg)}60%{transform:translateY(0) rotate(8deg)}}
+#upd{font-size:13px}
+
+button,input,select{font:inherit}
+.btn{position:relative;overflow:hidden;border:0;border-radius:12px;padding:10px 16px;background:linear-gradient(120deg,#ff7a1a,#ff4d5e,#ff7a1a);background-size:250% 100%;color:#fff;font-weight:800;cursor:pointer;
+  box-shadow:0 6px 20px rgba(255,122,26,.4);transition:transform .15s cubic-bezier(.3,1.6,.5,1),box-shadow .15s ease,background-position .4s ease}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .5s ease}
+.btn:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 12px 28px rgba(255,77,94,.5);background-position:100% 0}
+.btn:hover::after{left:130%}
+.btn:active{transform:scale(.94)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn.sec{background:rgba(255,255,255,.06);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.sec:hover{border-color:var(--teal);box-shadow:0 0 0 4px rgba(0,224,198,.22);background:rgba(0,224,198,.12)}
+.btn.ok{background:linear-gradient(135deg,#12c98a,#5df2b0,#c6f432);color:#04271a;box-shadow:0 6px 18px rgba(93,242,176,.4)}
+.btn.bad{background:linear-gradient(135deg,#ff3d5a,#ff8a95);color:#2b0509;box-shadow:0 6px 18px rgba(255,77,94,.4)}
+.btn.sm{padding:6px 11px;font-size:13px}.btn:disabled{opacity:.5;transform:none}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:22px}
+.stat{--a:#00a896;--b:#0077b6;position:relative;overflow:hidden;border-radius:18px;padding:14px 16px;color:#fff;
+  background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 10px 26px rgba(0,0,0,.35);
+  transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s ease}
+.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.16);transition:transform .3s ease}
+.stat:hover{transform:translateY(-5px) rotate(-1deg) scale(1.03);box-shadow:0 18px 34px rgba(0,0,0,.45)}
+.stat:hover::after{transform:scale(1.5)}
+.stat b{position:relative;display:block;font-size:38px;line-height:1.05;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+.stat span{position:relative;font-size:14px;font-weight:700}
+.stat small{position:relative;display:block;color:rgba(255,255,255,.9);font-size:12px;margin-top:2px}
+.stat:nth-child(1){--a:#e8890c;--b:#d9342b}
+.stat:nth-child(2){--a:#0f9d6b;--b:#067a6f}
+.stat:nth-child(3){--a:#0b9bd1;--b:#0a62b8}
+.stat:nth-child(4){--a:#0a9a8f;--b:#0b6b73}
+.stat:nth-child(5){--a:#f2590d;--b:#d62c5e}
+.stat:nth-child(6){--a:#3f9d12;--b:#0f7f55}
+.stat:nth-child(7){--a:#2c7be5;--b:#4a4fd1}
+.stat:nth-child(8){--a:#e8433f;--b:#b32a6e}
+.stat.hot{animation:alarm 1.4s ease-in-out infinite}
+@keyframes alarm{0%,100%{box-shadow:0 0 0 0 rgba(255,212,0,.75),0 10px 26px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 12px rgba(255,212,0,0),0 10px 26px rgba(0,0,0,.35)}}
+
+.tabs{display:flex;gap:8px;margin:0 0 12px;animation:rise .6s .15s ease both}
+.tabs .on{background:var(--grad);background-size:250% 100%;animation:flow 5s linear infinite;color:#2a1200;border-color:transparent;box-shadow:0 8px 22px rgba(255,122,26,.45)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+
+.tools{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;animation:rise .6s .25s ease both}
+.tools input{flex:1;min-width:180px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.tools input:focus{border-color:var(--tang);box-shadow:0 0 0 4px rgba(255,122,26,.25)}
+.tools select{background:var(--card);cursor:pointer}
+
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow-x:auto;box-shadow:0 16px 44px rgba(0,0,0,.45);animation:rise .6s .35s ease both}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;letter-spacing:.05em;color:#fff;background:linear-gradient(90deg,#067a6f,#0f9d6b);font-weight:800}
+tbody tr{transition:background .15s ease,box-shadow .15s ease}
+tbody tr:hover{background:rgba(255,122,26,.14);box-shadow:inset 5px 0 0 var(--tang)}
+tr:last-child td{border-bottom:0}
+
+.tag{display:inline-block;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:800}
+.tag.ok{background:var(--okbg);color:var(--ok);box-shadow:0 0 14px rgba(93,242,176,.35)}
+.tag.warn{background:var(--warnbg);color:var(--warn);box-shadow:0 0 14px rgba(255,212,0,.35)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.tag.mute{background:var(--line);color:var(--mute)}
+.mono{font-family:ui-monospace,Consolas,monospace}.mute{color:var(--mute)}
+.act{display:flex;gap:6px;flex-wrap:wrap}.empty{padding:30px;text-align:center;color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mute);margin-right:6px}
+.dot.on{background:var(--teal);animation:ping 1.5s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(0,224,198,.8)}80%,100%{box-shadow:0 0 0 9px rgba(0,224,198,0)}}
+
+#login{max-width:360px;margin:12vh auto;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:22px;padding:26px;box-shadow:0 24px 70px rgba(0,194,168,.35);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(20px)}}
+#login h1{margin:0 0 4px;font-size:28px;font-weight:900;background:var(--grad);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+#login input{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;margin:12px 0 8px;background:var(--bg);color:var(--ink)}
+#login input:focus{border-color:var(--tang);box-shadow:0 0 0 4px rgba(255,122,26,.25)}
+.err{color:var(--bad);font-weight:700;min-height:20px;font-size:14px}
+
+dialog{border:1px solid var(--line);border-radius:22px;padding:22px;max-width:400px;width:92%;background:var(--card);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.65)}
+dialog[open]{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+dialog::backdrop{background:rgba(2,16,15,.78);backdrop-filter:blur(4px)}
+dialog label{display:block;font-weight:700;margin:12px 0 4px;font-size:14px}
+dialog input{width:100%;padding:11px 13px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+dialog input:focus{border-color:var(--tang)}
+.reveal{margin:14px 0 2px;padding:14px;border-radius:14px;text-align:center;font-size:26px;font-weight:900;letter-spacing:.12em;user-select:all;color:#2a1200;background:var(--grad);background-size:300% 100%;animation:flow 5s linear infinite}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.foot{color:var(--mute);font-size:12px;margin-top:16px;text-align:center}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-hat" viewBox="0 0 64 64"><path d="M18 44h28v11H18z"/><path d="M17 44c-7-2-9-11-2-15 1-6 8-9 13-6 3-5 11-5 14 0 5-3 12 0 13 6 6 4 4 13-3 15"/></symbol>
+  <symbol id="i-pan" viewBox="0 0 64 64"><path d="M5 30h38v5a14 14 0 0 1-14 14H19A14 14 0 0 1 5 35z"/><path d="M43 33h17"/><path d="M15 22c0-4 4-4 4-9M26 22c0-4 4-4 4-9"/></symbol>
+  <symbol id="i-tomato" viewBox="0 0 64 64"><circle cx="32" cy="37" r="20"/><path d="M32 17c-4-6-10-7-15-4 5 0 9 2 11 6M32 17c4-6 10-7 15-4-5 0-9 2-11 6M32 12v9"/></symbol>
+  <symbol id="i-chili" viewBox="0 0 64 64"><path d="M20 16c10-5 30-1 34 22 1 7-1 13-5 17-2-11-9-18-20-22-7-2-13-6-9-17z"/><path d="M20 16c-2-5 0-9 5-11"/></symbol>
+  <symbol id="i-spoon" viewBox="0 0 64 64"><ellipse cx="32" cy="20" rx="11" ry="14"/><path d="M32 34v27"/></symbol>
+  <symbol id="i-bowl" viewBox="0 0 64 64"><path d="M5 32h54c0 15-11 25-27 25S5 47 5 32z"/><path d="M41 8L29 32M48 11L36 32"/></symbol>
+  <symbol id="i-mood" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="M23 26v4M41 26v4M21 40c5 9 17 9 22 0"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 64 64"><path d="M12 52C10 28 26 10 54 10c0 28-16 44-38 42z"/><path d="M12 52C26 38 36 28 46 18"/></symbol>
+</defs></svg>
+<div class="bg" aria-hidden="true">
+  <svg><use href="#i-hat"/></svg><svg><use href="#i-pan"/></svg><svg><use href="#i-tomato"/></svg><svg><use href="#i-bowl"/></svg>
+  <svg><use href="#i-chili"/></svg><svg><use href="#i-mood"/></svg><svg><use href="#i-spoon"/></svg><svg><use href="#i-hat"/></svg>
+  <svg><use href="#i-leaf"/></svg><svg><use href="#i-tomato"/></svg><svg><use href="#i-pan"/></svg><svg><use href="#i-bowl"/></svg>
+</div>
+
+<div id="login" hidden>
+  <h1>MoodieFoodie Admin</h1><div class="mute">Enter the admin password</div>
+  <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="Admin password" aria-label="Admin password"><div class="err" id="lerr" role="alert"></div><button class="btn" style="width:100%">Log in</button></form>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header><h1><span class="logo">🍳</span><span class="name">MoodieFoodie Admin</span></h1><span class="mute" id="upd"></span><button class="btn sec sm" id="refresh">Refresh</button><button class="btn sec sm" id="logout">Log out</button></header>
+  <div class="grid" id="stats"></div>
+  <div class="tabs" role="tablist"><button class="btn sec on" data-tab="pay" role="tab">Payments</button><button class="btn sec" data-tab="usr" role="tab">Users</button></div>
+  <div class="tools"><input id="q" type="search" placeholder="Search name, email/phone or UTR…" aria-label="Search"><select id="flt" class="btn sec" aria-label="Filter"></select></div>
+  <div class="box"><table><thead id="th"></thead><tbody id="tb"></tbody></table><div class="empty" id="empty" hidden></div></div>
+  <div class="foot">Updates automatically every 10 seconds. "Online" = seen in the last 90 seconds.</div>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="df"><h2 id="dt" style="margin:0 0 4px;font-size:19px"></h2><div class="mute" id="dd"></div>
+  <div class="reveal mono" id="dres" hidden></div>
+  <label for="dday">Premium days</label><input id="dday" type="number" min="1" max="366" value="30">
+  <div id="dutrw"><label for="dutr">Payment UTR (optional, 12 digits)</label><input id="dutr" inputmode="numeric" maxlength="12" placeholder="Records it in the Payments list"></div>
+  <div class="err" id="derr" role="alert"></div>
+  <div class="row"><button class="btn sec" value="cancel" type="button" id="dcancel">Cancel</button><button class="btn ok" id="dok" type="submit">Confirm</button></div></form></dialog>
+<script src="/admin/admin.js"></script>
+</body>
+</html>
